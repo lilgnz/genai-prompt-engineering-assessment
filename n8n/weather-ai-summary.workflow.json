@@ -1,0 +1,242 @@
+{
+  "name": "Weather AI Summary \u2014 OpenWeatherMap + Gemini + Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weather AI Summary \u2014 setup (5 min)\n1. Node 2: paste your OpenWeatherMap API key (replace YOUR_OPENWEATHER_API_KEY) or use an n8n credential.\n2. Node 4: paste your Gemini API key (replace YOUR_GEMINI_API_KEY).\n3. Node 6: connect your Google account, pick your spreadsheet + sheet (columns in docs/google-sheet-template.csv).\n4. Click **Execute workflow** once to test, then toggle **Active**. It then runs every 30 minutes.\n\nNever commit real keys to GitHub.",
+        "height": 240,
+        "width": 520
+      },
+      "id": "read-me-first",
+      "name": "Read me first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "every-30-minutes",
+      "name": "Every 30 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "Bengaluru"
+            },
+            {
+              "name": "units",
+              "value": "metric"
+            },
+            {
+              "name": "appid",
+              "value": "YOUR_OPENWEATHER_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "openweathermap-current-weather",
+      "name": "OpenWeatherMap current weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep only the fields the sheet needs; fail loudly if the API shape changes.\nconst w = $input.first().json;\nif (!w.main || !w.weather?.[0]) throw new Error('Unexpected OpenWeatherMap response: ' + JSON.stringify(w));\nreturn [{ json: {\n  timestamp: new Date().toISOString(),\n  city: w.name,\n  temperature_c: w.main.temp,\n  humidity: w.main.humidity,\n  condition: w.weather[0].description,\n  wind_speed: w.wind.speed,\n}}];"
+      },
+      "id": "extract-weather-fields",
+      "name": "Extract weather fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "YOUR_GEMINI_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'You are a concise weather reporter. In 2 short sentences, summarise this weather for a general reader, mention comfort and one practical tip (clothing, travel, or hydration). Data: ' + JSON.stringify($json) }] }] }) }}",
+        "options": {}
+      },
+      "id": "gemini-weather-summary",
+      "name": "Gemini weather summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge the extracted weather (previous node) with Gemini's summary text.\nconst weather = $('Extract weather fields').first().json;\nconst g = $input.first().json;\nconst summary = g.candidates?.[0]?.content?.parts?.[0]?.text?.trim();\nif (!summary) throw new Error('Gemini returned no summary: ' + JSON.stringify(g));\nreturn [{ json: { ...weather, ai_summary: summary } }];"
+      },
+      "id": "shape-sheet-row",
+      "name": "Shape sheet row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "append-to-google-sheets",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1300,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## One row every 30 minutes\n`timestamp \u00b7 city \u00b7 temperature_c \u00b7 humidity \u00b7 condition \u00b7 wind_speed \u00b7 ai_summary`\n\nCreate the sheet from `docs/google-sheet-template.csv`, then select it in the last node.",
+        "height": 160,
+        "width": 420
+      },
+      "id": "what-gets-stored",
+      "name": "What gets stored",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Every 30 minutes": {
+      "main": [
+        [
+          {
+            "node": "OpenWeatherMap current weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenWeatherMap current weather": {
+      "main": [
+        [
+          {
+            "node": "Extract weather fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract weather fields": {
+      "main": [
+        [
+          {
+            "node": "Gemini weather summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini weather summary": {
+      "main": [
+        [
+          {
+            "node": "Shape sheet row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape sheet row": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
