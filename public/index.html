@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nocturne Boards — Few ruled by none</title>
+<meta name="description" content="A dark-academia kanban board. Simplified Trello clone built for the GenAI Prompt Engineering Intern assessment.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141010'/%3E%3Cpath d='M8 24V8l16 16V8' stroke='%23c9a45c' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to board</a>
+
+<!-- Auth view -->
+<section id="authView" class="auth" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <div class="auth-top">
+      <p class="brand-line">NOCTURNE BOARDS <span>· “Few ruled by none.”</span></p>
+      <div class="tabs" role="tablist" aria-label="Authentication">
+        <button id="tabLogin" role="tab" aria-selected="true" class="tab active" type="button">Login</button>
+        <button id="tabSignup" role="tab" aria-selected="false" class="tab" type="button">Signup</button>
+      </div>
+    </div>
+    <h1 id="authTitle" class="auth-heading">Login</h1>
+    <p id="authSubtitle" class="auth-subtitle">Welcome back please login to your account</p>
+
+    <form id="authForm" novalidate>
+      <label id="nameField" class="field" hidden><span class="sr-only">Full name</span>
+        <input id="authName" name="name" autocomplete="name" placeholder="Full Name">
+        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5.4 8-5.4s6.5 1.8 8 5.4"/></svg>
+      </label>
+      <label class="field"><span class="sr-only">Email</span>
+        <input id="authEmail" name="email" type="email" autocomplete="email" required placeholder="Email">
+        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5.4 8-5.4s6.5 1.8 8 5.4"/></svg>
+      </label>
+      <label class="field"><span class="sr-only">Password</span>
+        <input id="authPassword" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Password">
+        <button id="togglePassword" class="eye-btn" type="button" aria-label="Show password" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg>
+        </button>
+      </label>
+      <label class="remember"><input id="rememberMe" type="checkbox" checked> Remember me</label>
+      <p id="authError" class="error" role="alert" hidden></p>
+      <button id="authSubmit" class="btn primary wide auth-submit" type="submit">Login</button>
+    </form>
+
+    <p class="switch-line"><span id="switchText">Don’t have an account?</span> <button id="switchBtn" type="button">Signup</button></p>
+
+    <div class="demo-box">
+      <p><strong>Evaluator demo</strong> · <code>demo@nocturne.app</code> · <code>nocturne123</code></p>
+      <button id="demoBtn" class="btn ghost wide" type="button">Open the demo board</button>
+    </div>
+    <p class="fine">GenAI Prompt Engineering Intern · Task 1 — a Trello-style kanban for night thinkers. Demo auth is SHA-256 hashed and persists in your browser; production path is Supabase (see <code>supabase/schema.sql</code>).</p>
+  </div>
+</section>
+
+<!-- App view -->
+<div id="appView" hidden>
+  <header class="topbar">
+    <div class="brand-small" aria-label="Nocturne Boards">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#141010"/><path d="M8 24V8l16 16V8" stroke="#c9a45c" stroke-width="3" fill="none"/></svg>
+      <div><strong>NOCTURNE BOARDS</strong><small>Few ruled by none</small></div>
+    </div>
+    <div class="top-actions">
+      <span id="userChip" class="user-chip"></span>
+      <button id="exportBtn" class="btn ghost" type="button">Export JSON</button>
+      <button id="logoutBtn" class="btn ghost" type="button">Log out</button>
+    </div>
+  </header>
+
+  <main id="main" class="layout">
+    <aside class="sidebar" aria-label="Your boards">
+      <div class="side-head"><h2>Boards</h2><button id="newBoardBtn" class="btn primary small" type="button">+ New board</button></div>
+      <ul id="boardList" class="board-list"></ul>
+      <p class="fine">Boards are private to your account on this device. Reload the page — everything stays.</p>
+    </aside>
+
+    <section class="board-wrap" aria-labelledby="boardTitle">
+      <div class="board-head">
+        <div>
+          <h2 id="boardTitle">Board</h2>
+          <p id="boardMeta" class="muted"></p>
+        </div>
+        <div class="board-actions">
+          <button id="renameBoardBtn" class="btn ghost small" type="button">Rename</button>
+          <button id="deleteBoardBtn" class="btn danger small" type="button">Delete board</button>
+          <button id="addListBtn" class="btn primary small" type="button">+ Add list</button>
+        </div>
+      </div>
+
+      <form id="filterBar" class="filters" aria-label="Search and filter cards">
+        <label class="grow">Search cards
+          <input id="searchInput" type="search" placeholder="Search title or description…">
+        </label>
+        <label>Label
+          <select id="labelFilter"><option value="">All labels</option></select>
+        </label>
+        <label>Priority
+          <select id="priorityFilter">
+            <option value="">All priorities</option>
+            <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+          </select>
+        </label>
+        <button id="clearFilters" class="btn ghost small" type="button">Clear</button>
+        <span id="filterCount" class="muted" aria-live="polite"></span>
+      </form>
+
+      <div id="lists" class="lists" aria-label="Board lists"></div>
+      <p id="emptyBoard" class="empty" hidden>No board selected. Create your first board to begin.</p>
+    </section>
+  </main>
+</div>
+
+<!-- Card editor dialog -->
+<dialog id="cardDialog" aria-labelledby="cardDialogTitle">
+  <form id="cardForm" method="dialog">
+    <h3 id="cardDialogTitle">Card</h3>
+    <label>Title <input id="cardTitle" required maxlength="120" placeholder="What must be done?"></label>
+    <label>Description <textarea id="cardDesc" rows="4" maxlength="1000" placeholder="Notes, links, acceptance criteria…"></textarea></label>
+    <div class="row">
+      <label>Label <input id="cardLabel" maxlength="24" placeholder="e.g. Research" list="labelSuggestions">
+        <datalist id="labelSuggestions"><option value="Research"></option><option value="Build"></option><option value="Review"></option><option value="Blocked"></option><option value="Idea"></option></datalist>
+      </label>
+      <label>Priority
+        <select id="cardPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+      </label>
+    </div>
+    <div class="row">
+      <label>Due date <input id="cardDue" type="date"></label>
+      <label>Move to list <select id="cardList"></select></label>
+    </div>
+    <div class="dialog-actions">
+      <button id="deleteCardBtn" class="btn danger" type="button" hidden>Delete card</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" type="button" id="cancelCardBtn">Cancel</button>
+      <button class="btn primary" type="submit">Save card</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="/app.js" defer></script>
+</body>
+</html>
