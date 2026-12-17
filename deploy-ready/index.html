@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nocturne Boards — Few ruled by none</title>
+<meta name="description" content="A dark-academia kanban board. Simplified Trello clone built for the GenAI Prompt Engineering Intern assessment.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141010'/%3E%3Cpath d='M8 24V8l16 16V8' stroke='%23c9a45c' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#100d0c; --ink2:#171210; --panel:#1d1714; --panel2:#241c17;
+  --parchment:#ece1cb; --muted:#b8a888; --faint:#8a7c62;
+  --oxblood:#7a1f24; --oxblood2:#9c2b31; --gold:#c9a45c; --gold2:#e3c98a;
+  --line:#3a2f26; --line2:#54453a; --ok:#8fae7a; --danger:#d98a80;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 500px at 80% -10%, rgba(122,31,36,.28), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(201,164,92,.10), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(236,225,203,.016) 0 1px, transparent 1px 28px),
+    var(--ink);
+  color:var(--parchment); font-family:var(--sans); min-height:100vh;
+}
+.skip{position:absolute;left:-999px;top:0;background:var(--gold);color:#141010;padding:.5rem 1rem;z-index:50}
+.skip:focus{left:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:.02em}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;color:var(--gold2)}
+.muted{color:var(--muted)} .fine{color:var(--faint);font-size:.82rem;line-height:1.5}
+.error{color:var(--danger);background:rgba(122,31,36,.18);border:1px solid var(--oxblood);padding:.6rem .8rem}
+.btn{font:inherit;font-size:.92rem;padding:.55rem 1rem;border:1px solid var(--line2);background:var(--panel2);color:var(--parchment);cursor:pointer;border-radius:2px}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.primary{background:var(--oxblood);border-color:var(--oxblood2);color:#f6ead2}
+.btn.primary:hover{background:var(--oxblood2);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{background:transparent;border-color:var(--oxblood);color:var(--danger)}
+.btn.danger:hover{background:rgba(122,31,36,.25);color:#f0b3ab}
+.btn.small{padding:.4rem .7rem;font-size:.85rem}
+.btn.wide{width:100%}
+input,select,textarea{font:inherit;width:100%;margin-top:.3rem;padding:.6rem .7rem;background:#120e0c;color:var(--parchment);border:1px solid var(--line2);border-radius:2px}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+label{display:block;font-size:.85rem;color:var(--muted);margin:.7rem 0}
+label.grow{flex:1 1 220px}
+
+/* Auth — glassmorphism over a CSS dusk meadow (auth view only) */
+.auth{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;display:grid;place-items:center;padding:1.4rem 1.1rem;color:#fff;
+  background:
+    radial-gradient(ellipse 70% 34% at 72% 6%, rgba(255,244,214,.5), transparent 65%),
+    radial-gradient(ellipse 55% 22% at 18% 12%, rgba(70,84,104,.55), transparent 70%),
+    radial-gradient(ellipse 65% 26% at 85% 16%, rgba(52,64,84,.6), transparent 72%),
+    linear-gradient(180deg,#5d6d82 0%,#8d9aa4 18%,#c3cdbd 34%,#a9bd8d 44%,#7fa653 58%,#527f31 78%,#33581c 100%)}
+.auth::before{content:"";position:absolute;inset:30% -10% -6% -10%;z-index:-2;filter:blur(7px) saturate(1.12);
+  background:
+    radial-gradient(ellipse 62% 46% at 88% 26%, #2e4d22 0 52%, transparent 53%),
+    radial-gradient(ellipse 78% 58% at 8% 52%, #86b45e 0 55%, transparent 56%),
+    radial-gradient(ellipse 85% 62% at 78% 62%, #5d8f3a 0 56%, transparent 57%),
+    radial-gradient(ellipse 120% 70% at 45% 108%, #3f6d24 0 60%, transparent 61%),
+    linear-gradient(180deg,transparent 18%,#6f9c46 55%,#3c6620 100%)}
+.auth::after{content:"";position:absolute;inset:auto 0 0 0;height:34%;z-index:-1;opacity:.26;pointer-events:none;
+  background:
+    repeating-linear-gradient(93deg, rgba(220,245,180,.35) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(87deg, rgba(24,52,14,.5) 0 2px, transparent 2px 11px),
+    linear-gradient(180deg,transparent,rgba(20,44,12,.55));
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 55%);mask-image:linear-gradient(180deg,transparent,#000 55%)}
+.auth .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.auth-card{width:min(452px,100%);padding:2rem 2.1rem 1.7rem;border-radius:28px;color:#fff;
+  background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(140,175,105,.24) 42%,rgba(52,92,36,.34));
+  border:1.5px solid rgba(255,255,255,.72);
+  box-shadow:0 30px 70px rgba(18,38,10,.45), inset 0 1px 0 rgba(255,255,255,.5);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
+.auth-top{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}
+.brand-line{margin:0;font-family:var(--serif);letter-spacing:.16em;font-size:.78rem;font-weight:700;text-shadow:0 1px 8px rgba(20,40,10,.45)}
+.brand-line span{font-style:italic;letter-spacing:.02em;font-weight:400;color:rgba(255,255,255,.88)}
+.auth .tabs{display:flex;gap:2px;padding:3px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(255,255,255,.12)}
+.auth .tab{padding:.32rem .8rem;background:transparent;border:0;border-radius:999px;color:rgba(255,255,255,.85);font:inherit;font-size:.82rem;cursor:pointer}
+.auth .tab.active{background:rgba(255,255,255,.92);color:#33581c;font-weight:700}
+.auth-heading{font-family:var(--sans);font-size:2.15rem;font-weight:800;letter-spacing:-.01em;margin:1.7rem 0 .35rem;text-shadow:0 2px 14px rgba(20,40,10,.4)}
+.auth-subtitle{margin:0 0 1.5rem;color:rgba(255,255,255,.94);font-size:.98rem;text-shadow:0 1px 8px rgba(20,40,10,.45)}
+.auth .field{position:relative;display:block;margin:0 0 1rem}
+.auth .field input{margin:0;padding:.95rem 3.1rem .95rem 1.15rem;border-radius:14px;color:#fff;font-size:.98rem;
+  background:rgba(255,255,255,.10);border:1.5px solid rgba(255,255,255,.78);outline:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.auth .field input::placeholder{color:rgba(255,255,255,.92)}
+.auth .field input:focus{border-color:#fff;background:rgba(255,255,255,.18);box-shadow:0 0 0 3px rgba(190,225,150,.45)}
+.auth .field-icon{position:absolute;right:1.05rem;top:50%;transform:translateY(-50%);width:23px;height:23px;color:#fff;pointer-events:none}
+.auth .eye-btn{position:absolute;right:.55rem;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:38px;height:38px;padding:0;background:none;border:0;border-radius:10px;color:#fff;cursor:pointer}
+.auth .eye-btn svg{width:24px;height:24px}
+.auth .eye-btn[aria-pressed="true"] .eye-slash{display:none}
+.auth .remember{display:flex;align-items:center;gap:.55rem;margin:.15rem 0 1.15rem;color:#fff;font-size:.92rem;cursor:pointer}
+.auth .remember input{width:19px;height:19px;margin:0;padding:0;accent-color:#8fbf5a;cursor:pointer}
+.auth .error{color:#fff;background:rgba(122,31,36,.55);border:1px solid rgba(255,255,255,.6);border-radius:12px;margin:0 0 1rem}
+.auth .auth-submit{padding:1rem;border:0;border-radius:14px;font-size:1.05rem;font-weight:700;color:#fff;cursor:pointer;
+  background:linear-gradient(90deg,#c2dd8d 0%,#7fb84f 48%,#4c7f2a 100%);
+  box-shadow:0 12px 28px rgba(40,80,20,.4), inset 0 1px 0 rgba(255,255,255,.55)}
+.auth .auth-submit:hover{background:linear-gradient(90deg,#cfe79c,#8cc45c 48%,#578c31);color:#fff}
+.auth .switch-line{text-align:center;margin:1.15rem 0 0;color:rgba(255,255,255,.94);font-size:.94rem}
+.auth .switch-line button{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#fff;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.auth .demo-box{border:1px dashed rgba(255,255,255,.65);border-radius:16px;padding:.85rem 1rem;margin:1.25rem 0 .8rem;background:rgba(255,255,255,.12);text-align:center}
+.auth .demo-box p{margin:0 0 .6rem;font-size:.9rem}
+.auth .demo-box code{color:#fff}
+.auth .demo-box .btn{border-radius:12px;border:1.5px solid rgba(255,255,255,.8);color:#fff;background:rgba(255,255,255,.14);font-weight:600}
+.auth .demo-box .btn:hover{background:rgba(255,255,255,.28);color:#fff}
+.auth .fine{color:rgba(255,255,255,.82);text-align:center;margin:0}
+.auth .fine code{color:#fff}
+@media (max-width:520px){.auth-card{padding:1.6rem 1.35rem 1.4rem;border-radius:24px}.auth-heading{font-size:1.85rem}}
+
+/* App shell */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1.2rem;border-bottom:1px solid var(--line);background:rgba(16,13,12,.9);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.brand-small{display:flex;gap:.7rem;align-items:center}
+.brand-small strong{font-family:var(--serif);letter-spacing:.14em;display:block}
+.brand-small small{color:var(--gold);font-style:italic;font-family:var(--serif)}
+.top-actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.user-chip{color:var(--muted);font-size:.9rem;border:1px solid var(--line);padding:.4rem .7rem}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:0;min-height:calc(100vh - 65px)}
+.sidebar{border-right:1px solid var(--line);padding:1.1rem;background:rgba(23,18,16,.65)}
+.side-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.side-head h2{margin:0;font-size:1.15rem;letter-spacing:.12em;text-transform:uppercase}
+.board-list{list-style:none;margin:1rem 0;padding:0;display:grid;gap:.45rem}
+.board-list button{width:100%;text-align:left;padding:.7rem .8rem;background:var(--panel);border:1px solid var(--line);color:var(--parchment);font:inherit;cursor:pointer;border-left:3px solid var(--line2)}
+.board-list button:hover{border-color:var(--gold)}
+.board-list button.active{border-left-color:var(--gold);background:var(--panel2)}
+.board-list small{display:block;color:var(--faint);margin-top:.2rem}
+.board-wrap{padding:1.1rem 1.2rem 2rem;min-width:0}
+.board-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start}
+.board-head h2{margin:0;font-size:1.9rem}
+.board-head p{margin:.3rem 0 0}
+.board-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.filters{display:flex;gap:.8rem;align-items:end;flex-wrap:wrap;border:1px solid var(--line);background:rgba(29,23,20,.7);padding:.4rem 1rem .9rem;margin:1rem 0}
+.filters label{margin:.5rem 0 0;min-width:140px}
+.lists{display:flex;gap:1rem;align-items:flex-start;overflow-x:auto;padding-bottom:1rem;scroll-snap-type:x proximity}
+.list{flex:0 0 300px;scroll-snap-align:start;background:linear-gradient(180deg,var(--panel),var(--ink2));border:1px solid var(--line2);border-top:3px solid var(--oxblood);padding:.9rem}
+.list.drag-over{outline:2px dashed var(--gold);outline-offset:-6px}
+.list-head{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.list-head h3{margin:0;font-size:1.05rem;letter-spacing:.08em;text-transform:uppercase}
+.count{color:var(--gold);border:1px solid var(--line2);padding:.05rem .5rem;font-size:.8rem}
+.list-tools{display:flex;gap:.35rem;margin:.6rem 0}
+.list-tools button{background:none;border:0;color:var(--faint);cursor:pointer;font:inherit;font-size:.8rem;padding:.15rem .3rem}
+.list-tools button:hover{color:var(--gold2)}
+.cards{display:grid;gap:.6rem;min-height:44px}
+.card{background:#120e0c;border:1px solid var(--line);border-left:3px solid var(--gold);padding:.75rem .8rem;cursor:grab}
+.card:hover{border-color:var(--line2);border-left-color:var(--gold2)}
+.card.dragging{opacity:.45}
+.card h4{margin:0 0 .35rem;font-family:var(--serif);font-size:1.02rem;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem;align-items:center}
+.tag{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line2);padding:.12rem .45rem;color:var(--gold2)}
+.tag.high{border-color:var(--oxblood2);color:#f0b3ab;background:rgba(122,31,36,.3)}
+.tag.medium{color:var(--gold2)} .tag.low{color:var(--muted)}
+.due{font-size:.78rem;color:var(--muted)} .due.overdue{color:var(--danger)}
+.card-move{display:flex;gap:.4rem;margin-top:.6rem}
+.card-move button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--muted);padding:.3rem;font:inherit;font-size:.8rem;cursor:pointer}
+.card-move button:hover{color:var(--gold2);border-color:var(--gold)}
+.add-card{width:100%;margin-top:.7rem}
+.empty,.empty-list{color:var(--faint);font-family:var(--serif);font-style:italic;text-align:center;padding:1.2rem .5rem;border:1px dashed var(--line)}
+dialog{background:var(--panel);color:var(--parchment);border:1px solid var(--gold);width:min(540px,92vw);padding:1.4rem}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+dialog h3{margin-top:0;font-size:1.4rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.dialog-actions{display:flex;gap:.6rem;align-items:center;margin-top:1rem;flex-wrap:wrap}
+.spacer{flex:1}
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);color:var(--parchment);padding:.7rem 1.1rem;z-index:60;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{border-right:0;border-bottom:1px solid var(--line)}
+  .board-list{grid-auto-flow:column;overflow-x:auto}
+  .board-list li{min-width:180px}
+  .list{flex-basis:84vw}
+  .row{grid-template-columns:1fr}
+  .brand{font-size:2.1rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+[hidden]{display:none!important}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to board</a>
+
+<!-- Auth view -->
+<section id="authView" class="auth" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <div class="auth-top">
+      <p class="brand-line">NOCTURNE BOARDS <span>· “Few ruled by none.”</span></p>
+      <div class="tabs" role="tablist" aria-label="Authentication">
+        <button id="tabLogin" role="tab" aria-selected="true" class="tab active" type="button">Login</button>
+        <button id="tabSignup" role="tab" aria-selected="false" class="tab" type="button">Signup</button>
+      </div>
+    </div>
+    <h1 id="authTitle" class="auth-heading">Login</h1>
+    <p id="authSubtitle" class="auth-subtitle">Welcome back please login to your account</p>
+
+    <form id="authForm" novalidate>
+      <label id="nameField" class="field" hidden><span class="sr-only">Full name</span>
+        <input id="authName" name="name" autocomplete="name" placeholder="Full Name">
+        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5.4 8-5.4s6.5 1.8 8 5.4"/></svg>
+      </label>
+      <label class="field"><span class="sr-only">Email</span>
+        <input id="authEmail" name="email" type="email" autocomplete="email" required placeholder="Email">
+        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5.4 8-5.4s6.5 1.8 8 5.4"/></svg>
+      </label>
+      <label class="field"><span class="sr-only">Password</span>
+        <input id="authPassword" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Password">
+        <button id="togglePassword" class="eye-btn" type="button" aria-label="Show password" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg>
+        </button>
+      </label>
+      <label class="remember"><input id="rememberMe" type="checkbox" checked> Remember me</label>
+      <p id="authError" class="error" role="alert" hidden></p>
+      <button id="authSubmit" class="btn primary wide auth-submit" type="submit">Login</button>
+    </form>
+
+    <p class="switch-line"><span id="switchText">Don’t have an account?</span> <button id="switchBtn" type="button">Signup</button></p>
+
+    <div class="demo-box">
+      <p><strong>Evaluator demo</strong> · <code>demo@nocturne.app</code> · <code>nocturne123</code></p>
+      <button id="demoBtn" class="btn ghost wide" type="button">Open the demo board</button>
+    </div>
+    <p class="fine">GenAI Prompt Engineering Intern · Task 1 — a Trello-style kanban for night thinkers. Demo auth is SHA-256 hashed and persists in your browser; production path is Supabase (see <code>supabase/schema.sql</code>).</p>
+  </div>
+</section>
+
+<!-- App view -->
+<div id="appView" hidden>
+  <header class="topbar">
+    <div class="brand-small" aria-label="Nocturne Boards">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#141010"/><path d="M8 24V8l16 16V8" stroke="#c9a45c" stroke-width="3" fill="none"/></svg>
+      <div><strong>NOCTURNE BOARDS</strong><small>Few ruled by none</small></div>
+    </div>
+    <div class="top-actions">
+      <span id="userChip" class="user-chip"></span>
+      <button id="exportBtn" class="btn ghost" type="button">Export JSON</button>
+      <button id="logoutBtn" class="btn ghost" type="button">Log out</button>
+    </div>
+  </header>
+
+  <main id="main" class="layout">
+    <aside class="sidebar" aria-label="Your boards">
+      <div class="side-head"><h2>Boards</h2><button id="newBoardBtn" class="btn primary small" type="button">+ New board</button></div>
+      <ul id="boardList" class="board-list"></ul>
+      <p class="fine">Boards are private to your account on this device. Reload the page — everything stays.</p>
+    </aside>
+
+    <section class="board-wrap" aria-labelledby="boardTitle">
+      <div class="board-head">
+        <div>
+          <h2 id="boardTitle">Board</h2>
+          <p id="boardMeta" class="muted"></p>
+        </div>
+        <div class="board-actions">
+          <button id="renameBoardBtn" class="btn ghost small" type="button">Rename</button>
+          <button id="deleteBoardBtn" class="btn danger small" type="button">Delete board</button>
+          <button id="addListBtn" class="btn primary small" type="button">+ Add list</button>
+        </div>
+      </div>
+
+      <form id="filterBar" class="filters" aria-label="Search and filter cards">
+        <label class="grow">Search cards
+          <input id="searchInput" type="search" placeholder="Search title or description…">
+        </label>
+        <label>Label
+          <select id="labelFilter"><option value="">All labels</option></select>
+        </label>
+        <label>Priority
+          <select id="priorityFilter">
+            <option value="">All priorities</option>
+            <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+          </select>
+        </label>
+        <button id="clearFilters" class="btn ghost small" type="button">Clear</button>
+        <span id="filterCount" class="muted" aria-live="polite"></span>
+      </form>
+
+      <div id="lists" class="lists" aria-label="Board lists"></div>
+      <p id="emptyBoard" class="empty" hidden>No board selected. Create your first board to begin.</p>
+    </section>
+  </main>
+</div>
+
+<!-- Card editor dialog -->
+<dialog id="cardDialog" aria-labelledby="cardDialogTitle">
+  <form id="cardForm" method="dialog">
+    <h3 id="cardDialogTitle">Card</h3>
+    <label>Title <input id="cardTitle" required maxlength="120" placeholder="What must be done?"></label>
+    <label>Description <textarea id="cardDesc" rows="4" maxlength="1000" placeholder="Notes, links, acceptance criteria…"></textarea></label>
+    <div class="row">
+      <label>Label <input id="cardLabel" maxlength="24" placeholder="e.g. Research" list="labelSuggestions">
+        <datalist id="labelSuggestions"><option value="Research"></option><option value="Build"></option><option value="Review"></option><option value="Blocked"></option><option value="Idea"></option></datalist>
+      </label>
+      <label>Priority
+        <select id="cardPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+      </label>
+    </div>
+    <div class="row">
+      <label>Due date <input id="cardDue" type="date"></label>
+      <label>Move to list <select id="cardList"></select></label>
+    </div>
+    <div class="dialog-actions">
+      <button id="deleteCardBtn" class="btn danger" type="button" hidden>Delete card</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" type="button" id="cancelCardBtn">Cancel</button>
+      <button class="btn primary" type="submit">Save card</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+"use strict";
+/* Nocturne Boards — simplified Trello clone.
+   Storage adapter: localStorage today, Supabase tomorrow (see supabase/schema.sql).
+   The UI only talks to `store`, so swapping persistence means replacing this layer. */
+
+const DB_KEY = "nocturne.v1";
+const DEMO_EMAIL = "demo@nocturne.app";
+const DEMO_HASH = "02ec7eec6a806eb12977fdb135a583b8a4d7fc1729bf5637b6a01c1b64d87620"; // sha256("nocturne123")
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function seed() {
+  const demoId = "user-demo";
+  const card = (title, desc, label, priority, due) => ({ id: uid(), title, desc, label, priority, due: due || "", createdAt: Date.now() });
+  return {
+    users: [{ id: demoId, name: "Demo Scholar", email: DEMO_EMAIL, passHash: DEMO_HASH }],
+    sessionUserId: null,
+    activeBoardId: null,
+    boards: [{
+      id: uid(), ownerId: demoId, title: "The Assessment Campaign", createdAt: Date.now(),
+      lists: [
+        { id: uid(), title: "To Do", cards: [
+          card("Record a 60-second Loom demo", "Show login, drag-and-drop, search, and the n8n workflow execution.", "Review", "high", ""),
+          card("Paste API keys into n8n", "OpenWeatherMap + Gemini keys go in n8n credentials, never in code.", "Build", "high", ""),
+        ]},
+        { id: uid(), title: "In Progress", cards: [
+          card("Trello clone — Nocturne Boards", "Auth, boards, lists, cards, drag-and-drop, search and filters.", "Build", "medium", ""),
+          card("n8n weather workflow", "OpenWeatherMap every 30 minutes, Gemini summary, Google Sheets append.", "Build", "medium", ""),
+        ]},
+        { id: uid(), title: "Done", cards: [
+          card("Read the assessment brief", "Two tasks, seven deliverables, prompt history required.", "Research", "low", ""),
+          card("Choose the stack", "Dependency-free frontend, Vercel serverless API, Supabase-ready schema.", "Research", "low", ""),
+        ]},
+      ],
+    }],
+  };
+}
+
+const store = {
+  db: null,
+  load() {
+    try { this.db = JSON.parse(localStorage.getItem(DB_KEY)) || seed(); }
+    catch { this.db = seed(); }
+    if (!this.db.users.some((u) => u.email === DEMO_EMAIL)) this.db = seed();
+    this.save();
+    return this.db;
+  },
+  save() { localStorage.setItem(DB_KEY, JSON.stringify(this.db)); },
+  user() { return this.db.users.find((u) => u.id === this.db.sessionUserId) || null; },
+  myBoards() { const u = this.user(); return u ? this.db.boards.filter((b) => b.ownerId === u.id) : []; },
+  board() { return this.myBoards().find((b) => b.id === this.db.activeBoardId) || this.myBoards()[0] || null; },
+};
+
+let authMode = "login";
+let editing = null; // {listId, cardId|null}
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._h); toast._h = setTimeout(() => { t.hidden = true; }, 2600);
+}
+function authError(msg) { const e = $("authError"); e.textContent = msg || ""; e.hidden = !msg; }
+
+function setAuthMode(mode) {
+  authMode = mode;
+  $("tabLogin").classList.toggle("active", mode === "login");
+  $("tabSignup").classList.toggle("active", mode === "signup");
+  $("tabLogin").setAttribute("aria-selected", mode === "login");
+  $("tabSignup").setAttribute("aria-selected", mode === "signup");
+  $("nameField").hidden = mode === "login";
+  $("authTitle").textContent = mode === "login" ? "Login" : "Signup";
+  $("authSubtitle").textContent = mode === "login" ? "Welcome back please login to your account" : "Create your account to enter the board room";
+  $("authSubmit").textContent = mode === "login" ? "Login" : "Signup";
+  $("switchText").textContent = mode === "login" ? "Don’t have an account?" : "Already have an account?";
+  $("switchBtn").textContent = mode === "login" ? "Signup" : "Login";
+  $("authPassword").autocomplete = mode === "login" ? "current-password" : "new-password";
+  authError("");
+}
+
+function applyRemember() {
+  const remember = $("rememberMe").checked;
+  localStorage.setItem("nocturne.remember", remember ? "1" : "0");
+  if (remember) sessionStorage.removeItem("nocturne.sessionOnly");
+  else sessionStorage.setItem("nocturne.sessionOnly", "1");
+}
+
+async function handleAuth(ev) {
+  ev.preventDefault();
+  const email = $("authEmail").value.trim().toLowerCase();
+  const password = $("authPassword").value;
+  if (!email.includes("@")) return authError("Enter a valid email address.");
+  if (password.length < 6) return authError("Password must be at least 6 characters.");
+  const passHash = await sha256(password);
+  if (authMode === "signup") {
+    const name = $("authName").value.trim();
+    if (!name) return authError("Enter your name.");
+    if (store.db.users.some((u) => u.email === email)) return authError("That email already has an account. Log in instead.");
+    const user = { id: uid(), name, email, passHash };
+    store.db.users.push(user);
+    store.db.sessionUserId = user.id;
+    const board = newBoard(user.id, "My First Board");
+    store.db.boards.push(board); store.db.activeBoardId = board.id;
+    applyRemember(); store.save(); render(); toast("Account created. Welcome, " + name + ".");
+  } else {
+    const user = store.db.users.find((u) => u.email === email);
+    if (!user || user.passHash !== passHash) return authError("Email or password does not match. Try the demo account below.");
+    store.db.sessionUserId = user.id;
+    store.db.activeBoardId = (store.myBoards()[0] || {}).id || null;
+    applyRemember(); store.save(); render(); toast("Welcome back, " + user.name + ".");
+  }
+}
+
+function newBoard(ownerId, title) {
+  return { id: uid(), ownerId, title, createdAt: Date.now(), lists: ["To Do", "In Progress", "Done"].map((t) => ({ id: uid(), title: t, cards: [] })) };
+}
+
+function render() {
+  const user = store.user();
+  $("authView").hidden = !!user;
+  $("appView").hidden = !user;
+  if (!user) return;
+  $("userChip").textContent = user.name + " · " + user.email;
+  renderBoards(); renderBoard();
+}
+
+function renderBoards() {
+  const boards = store.myBoards();
+  const active = store.board();
+  $("boardList").innerHTML = boards.map((b) => {
+    const n = b.lists.reduce((a, l) => a + l.cards.length, 0);
+    return `<li><button type="button" data-board="${b.id}" class="${active && b.id === active.id ? "active" : ""}">${esc(b.title)}<small>${b.lists.length} lists · ${n} cards</small></button></li>`;
+  }).join("") || `<li class="empty-list">No boards yet.</li>`;
+  document.querySelectorAll("[data-board]").forEach((btn) => btn.addEventListener("click", () => {
+    store.db.activeBoardId = btn.dataset.board; store.save(); renderBoards(); renderBoard();
+  }));
+}
+
+function filters() {
+  return { q: $("searchInput").value.trim().toLowerCase(), label: $("labelFilter").value, priority: $("priorityFilter").value };
+}
+function cardMatches(card, f) {
+  if (f.q && !(card.title + " " + card.desc).toLowerCase().includes(f.q)) return false;
+  if (f.label && card.label !== f.label) return false;
+  if (f.priority && card.priority !== f.priority) return false;
+  return true;
+}
+
+function renderBoard() {
+  const board = store.board();
+  $("emptyBoard").hidden = !!board;
+  $("lists").innerHTML = "";
+  if (!board) { $("boardTitle").textContent = "No board"; $("boardMeta").textContent = ""; return; }
+  store.db.activeBoardId = board.id;
+  $("boardTitle").textContent = board.title;
+  const total = board.lists.reduce((a, l) => a + l.cards.length, 0);
+  $("boardMeta").textContent = `${board.lists.length} lists · ${total} cards · drag cards between columns, or use the move buttons on touch screens`;
+
+  const labels = [...new Set(board.lists.flatMap((l) => l.cards.map((c) => c.label).filter(Boolean)))].sort();
+  const current = $("labelFilter").value;
+  $("labelFilter").innerHTML = `<option value="">All labels</option>` + labels.map((l) => `<option ${l === current ? "selected" : ""}>${esc(l)}</option>`).join("");
+
+  const f = filters();
+  let shown = 0;
+  board.lists.forEach((list, listIdx) => {
+    const visible = list.cards.filter((c) => cardMatches(c, f));
+    shown += visible.length;
+    const section = document.createElement("section");
+    section.className = "list"; section.dataset.listId = list.id;
+    section.setAttribute("aria-label", list.title);
+    section.innerHTML = `
+      <div class="list-head"><h3>${esc(list.title)}</h3><span class="count" title="Visible / total">${visible.length}/${list.cards.length}</span></div>
+      <div class="list-tools">
+        <button type="button" data-act="rename-list">Rename</button>
+        <button type="button" data-act="delete-list">Delete list</button>
+      </div>
+      <div class="cards"></div>
+      <button type="button" class="btn ghost add-card" data-act="add-card">+ Add a card</button>`;
+    const cardsEl = section.querySelector(".cards");
+    if (!visible.length) cardsEl.innerHTML = `<p class="empty-list">${list.cards.length ? "No cards match the filters." : "Nothing here yet. Add the first card."}</p>`;
+    visible.forEach((card) => cardsEl.appendChild(cardEl(board, list, listIdx, card)));
+
+    section.querySelector('[data-act="add-card"]').addEventListener("click", () => openCard(list.id, null));
+    section.querySelector('[data-act="rename-list"]').addEventListener("click", () => {
+      const title = prompt("Rename list", list.title);
+      if (title && title.trim()) { list.title = title.trim(); store.save(); renderBoard(); }
+    });
+    section.querySelector('[data-act="delete-list"]').addEventListener("click", () => {
+      if (!confirm(`Delete list "${list.title}" and its ${list.cards.length} card(s)?`)) return;
+      board.lists = board.lists.filter((l) => l.id !== list.id);
+      store.save(); renderBoards(); renderBoard(); toast("List deleted.");
+    });
+
+    section.addEventListener("dragover", (ev) => { ev.preventDefault(); section.classList.add("drag-over"); });
+    section.addEventListener("dragleave", () => section.classList.remove("drag-over"));
+    section.addEventListener("drop", (ev) => {
+      ev.preventDefault(); section.classList.remove("drag-over");
+      const data = JSON.parse(ev.dataTransfer.getData("text/plain") || "{}");
+      moveCard(data.fromListId, data.cardId, list.id, dropIndex(section, ev.clientY));
+    });
+    $("lists").appendChild(section);
+  });
+  $("filterCount").textContent = (f.q || f.label || f.priority) ? `Showing ${shown} of ${total} cards` : "";
+}
+
+function dropIndex(section, y) {
+  const cards = [...section.querySelectorAll(".card:not(.dragging)")];
+  const i = cards.findIndex((el) => y < el.getBoundingClientRect().top + el.offsetHeight / 2);
+  return i === -1 ? cards.length : i;
+}
+
+function cardEl(board, list, listIdx, card) {
+  const el = document.createElement("article");
+  el.className = "card"; el.draggable = true; el.tabIndex = 0;
+  el.setAttribute("aria-label", card.title + ". Press Enter to edit.");
+  const overdue = card.due && new Date(card.due + "T23:59:59") < new Date();
+  el.innerHTML = `
+    <h4>${esc(card.title)}</h4>
+    ${card.desc ? `<p>${esc(card.desc)}</p>` : ""}
+    <div class="meta">
+      ${card.label ? `<span class="tag">${esc(card.label)}</span>` : ""}
+      <span class="tag ${esc(card.priority)}">${esc(card.priority)}</span>
+      ${card.due ? `<span class="due ${overdue ? "overdue" : ""}">Due ${esc(card.due)}${overdue ? " · overdue" : ""}</span>` : ""}
+    </div>
+    <div class="card-move">
+      <button type="button" data-move="-1" ${listIdx === 0 ? "disabled" : ""} aria-label="Move card to previous list">← Move</button>
+      <button type="button" data-edit>Edit</button>
+      <button type="button" data-move="1" ${listIdx === board.lists.length - 1 ? "disabled" : ""} aria-label="Move card to next list">Move →</button>
+    </div>`;
+  el.addEventListener("dragstart", (ev) => {
+    el.classList.add("dragging");
+    ev.dataTransfer.effectAllowed = "move";
+    ev.dataTransfer.setData("text/plain", JSON.stringify({ fromListId: list.id, cardId: card.id }));
+  });
+  el.addEventListener("dragend", () => el.classList.remove("dragging"));
+  el.addEventListener("keydown", (ev) => { if (ev.key === "Enter") openCard(list.id, card.id); });
+  el.querySelector("[data-edit]").addEventListener("click", () => openCard(list.id, card.id));
+  el.querySelectorAll("[data-move]").forEach((btn) => btn.addEventListener("click", () => {
+    const target = board.lists[listIdx + Number(btn.dataset.move)];
+    if (target) moveCard(list.id, card.id, target.id, target.cards.length);
+  }));
+  return el;
+}
+
+function moveCard(fromListId, cardId, toListId, index) {
+  const board = store.board(); if (!board) return;
+  const from = board.lists.find((l) => l.id === fromListId);
+  const to = board.lists.find((l) => l.id === toListId);
+  if (!from || !to) return;
+  const i = from.cards.findIndex((c) => c.id === cardId);
+  if (i === -1) return;
+  const [card] = from.cards.splice(i, 1);
+  // When filtering, drop index counts visible cards; clamp to a safe position.
+  to.cards.splice(Math.max(0, Math.min(index, to.cards.length)), 0, card);
+  store.save(); renderBoards(); renderBoard();
+  toast(`Moved "${card.title}" to ${to.title}.`);
+}
+
+function openCard(listId, cardId) {
+  const board = store.board(); if (!board) return;
+  editing = { listId, cardId };
+  const list = board.lists.find((l) => l.id === listId);
+  const card = cardId ? list.cards.find((c) => c.id === cardId) : null;
+  $("cardDialogTitle").textContent = card ? "Edit card" : "New card";
+  $("cardTitle").value = card ? card.title : "";
+  $("cardDesc").value = card ? card.desc : "";
+  $("cardLabel").value = card ? card.label : "";
+  $("cardPriority").value = card ? card.priority : "medium";
+  $("cardDue").value = card ? card.due : "";
+  $("cardList").innerHTML = board.lists.map((l) => `<option value="${l.id}" ${l.id === listId ? "selected" : ""}>${esc(l.title)}</option>`).join("");
+  $("deleteCardBtn").hidden = !card;
+  $("cardDialog").showModal();
+  $("cardTitle").focus();
+}
+
+function saveCard(ev) {
+  ev.preventDefault();
+  const board = store.board(); if (!board || !editing) return;
+  const title = $("cardTitle").value.trim();
+  if (!title) return;
+  const data = { title, desc: $("cardDesc").value.trim(), label: $("cardLabel").value.trim(), priority: $("cardPriority").value, due: $("cardDue").value };
+  const targetListId = $("cardList").value;
+  if (editing.cardId) {
+    const from = board.lists.find((l) => l.id === editing.listId);
+    const i = from.cards.findIndex((c) => c.id === editing.cardId);
+    const card = Object.assign(from.cards[i], data);
+    if (targetListId !== editing.listId) {
+      from.cards.splice(i, 1);
+      board.lists.find((l) => l.id === targetListId).cards.push(card);
+    }
+    toast("Card saved.");
+  } else {
+    board.lists.find((l) => l.id === targetListId).cards.push({ id: uid(), createdAt: Date.now(), ...data });
+    toast("Card added.");
+  }
+  store.save(); $("cardDialog").close(); renderBoards(); renderBoard();
+}
+
+function wire() {
+  $("tabLogin").addEventListener("click", () => setAuthMode("login"));
+  $("tabSignup").addEventListener("click", () => setAuthMode("signup"));
+  $("authForm").addEventListener("submit", handleAuth);
+  $("switchBtn").addEventListener("click", () => setAuthMode(authMode === "login" ? "signup" : "login"));
+  $("togglePassword").addEventListener("click", () => {
+    const pw = $("authPassword");
+    const show = pw.type === "password";
+    pw.type = show ? "text" : "password";
+    $("togglePassword").setAttribute("aria-pressed", String(show));
+    $("togglePassword").setAttribute("aria-label", show ? "Hide password" : "Show password");
+    pw.focus();
+  });
+  $("demoBtn").addEventListener("click", () => {
+    const demo = store.db.users.find((u) => u.email === DEMO_EMAIL);
+    store.db.sessionUserId = demo.id;
+    store.db.activeBoardId = (store.myBoards()[0] || {}).id || null;
+    applyRemember(); store.save(); render(); toast("Welcome to the demo board.");
+  });
+  $("logoutBtn").addEventListener("click", () => { store.db.sessionUserId = null; store.save(); render(); });
+  $("newBoardBtn").addEventListener("click", () => {
+    const title = prompt("Name your board", "Untitled Board");
+    if (!title || !title.trim()) return;
+    const board = newBoard(store.user().id, title.trim());
+    store.db.boards.push(board); store.db.activeBoardId = board.id;
+    store.save(); renderBoards(); renderBoard(); toast("Board created.");
+  });
+  $("renameBoardBtn").addEventListener("click", () => {
+    const board = store.board(); if (!board) return;
+    const title = prompt("Rename board", board.title);
+    if (title && title.trim()) { board.title = title.trim(); store.save(); renderBoards(); renderBoard(); }
+  });
+  $("deleteBoardBtn").addEventListener("click", () => {
+    const board = store.board(); if (!board) return;
+    if (!confirm(`Delete board "${board.title}" permanently?`)) return;
+    store.db.boards = store.db.boards.filter((b) => b.id !== board.id);
+    store.db.activeBoardId = (store.myBoards()[0] || {}).id || null;
+    store.save(); renderBoards(); renderBoard(); toast("Board deleted.");
+  });
+  $("addListBtn").addEventListener("click", () => {
+    const board = store.board(); if (!board) return toast("Create a board first.");
+    const title = prompt("Name your list", "New List");
+    if (!title || !title.trim()) return;
+    board.lists.push({ id: uid(), title: title.trim(), cards: [] });
+    store.save(); renderBoards(); renderBoard();
+  });
+  ["searchInput", "labelFilter", "priorityFilter"].forEach((id) => $(id).addEventListener("input", renderBoard));
+  $("clearFilters").addEventListener("click", () => {
+    $("searchInput").value = ""; $("labelFilter").value = ""; $("priorityFilter").value = ""; renderBoard();
+  });
+  $("filterBar").addEventListener("submit", (ev) => ev.preventDefault());
+  $("cardForm").addEventListener("submit", saveCard);
+  $("cancelCardBtn").addEventListener("click", () => $("cardDialog").close());
+  $("deleteCardBtn").addEventListener("click", () => {
+    const board = store.board(); if (!board || !editing) return;
+    if (!confirm("Delete this card permanently?")) return;
+    const list = board.lists.find((l) => l.id === editing.listId);
+    list.cards = list.cards.filter((c) => c.id !== editing.cardId);
+    store.save(); $("cardDialog").close(); renderBoards(); renderBoard(); toast("Card deleted.");
+  });
+  $("exportBtn").addEventListener("click", () => {
+    const board = store.board(); if (!board) return toast("No board to export.");
+    const blob = new Blob([JSON.stringify(board, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = board.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".json";
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+}
+
+store.load();
+if (localStorage.getItem("nocturne.remember") === "0" && !sessionStorage.getItem("nocturne.sessionOnly") && store.db.sessionUserId) {
+  store.db.sessionUserId = null; store.save();
+}
+wire();
+setAuthMode("login");
+render();
+
+// Evaluator shortcut: /?demo=1 opens the seeded demo board directly.
+if (new URLSearchParams(location.search).get("demo") === "1" && !store.user()) {
+  $("demoBtn").click();
+}
+
+</script>
+</body>
+</html>
