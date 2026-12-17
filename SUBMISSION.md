@@ -4,8 +4,8 @@ Candidate: **B Gnanesh Yadav** · GitHub: [@lilgnz](https://github.com/lilgnz) �
 
 | # | Deliverable (from brief) | Status | Link / location |
 |---|---|---|---|
-| 1 | Live deployed URL for Task 1 | ⏳ Deploy-ready; Vercel connector hit a team-scope re-auth block (403, scope `lilgnzs-projects`) — deploy via Vercel import/Drop, then paste URL here | _paste live URL_ |
-| 2 | GitHub repository link | ⏳ Repo built and committed locally; push pending | _paste repo URL_ |
+| 1 | Live deployed URL for Task 1 | ✅ Live on Vercel (production, verified 17 Dec 2026) | https://nocturne-boards.vercel.app |
+| 2 | GitHub repository link | ✅ Public repo | https://github.com/lilgnz/genai-prompt-engineering-assessment |
 | 3 | README with architecture + setup | ✅ Done | [README.md](README.md) |
 | 4 | Prompt history with major AI prompts + debugging steps | ✅ Done | [PROMPT_HISTORY.md](PROMPT_HISTORY.md) |
 | 5 | Exported n8n workflow JSON | ✅ Done (placeholder keys, sticky-note setup inside) | [n8n/weather-ai-summary.workflow.json](n8n/weather-ai-summary.workflow.json) |

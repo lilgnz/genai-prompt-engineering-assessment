@@ -9,8 +9,8 @@ A simplified full-stack Trello clone (**Nocturne Boards**, dark-academia styled)
 ## Links
 | Deliverable | Link |
 |---|---|
-| Live app (Task 1) | _fill after deploy — see [SUBMISSION.md](SUBMISSION.md)_ |
-| GitHub repo | _fill after push — see [SUBMISSION.md](SUBMISSION.md)_ |
+| Live app (Task 1) | https://nocturne-boards.vercel.app |
+| GitHub repo | https://github.com/lilgnz/genai-prompt-engineering-assessment |
 | n8n workflow JSON | [n8n/weather-ai-summary.workflow.json](n8n/weather-ai-summary.workflow.json) |
 | Google Sheet | _fill after creating the sheet — template: [docs/google-sheet-template.csv](docs/google-sheet-template.csv)_ |
 
