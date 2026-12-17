@@ -1,0 +1,57 @@
+GenAI Prompt Engineering Intern — Revised Assessment
+Candidate: B Gnanesh Yadav
+GitHub: https://github.com/lilgnz
+
+WHAT I BUILT
+A dark-academia Trello clone called Nocturne Boards — "Few ruled by none" — with a glass login page, plus an n8n workflow that collects Bengaluru weather every 30 minutes, summarises it with AI, and stores it in Google Sheets. Everything is documented: architecture, setup, prompt history, and debugging steps.
+
+TASK 1 — FULL-STACK TRELLO CLONE (NOCTURNE BOARDS)
+Live app: https://nocturne-boards.vercel.app
+Demo login: demo@nocturne.app / nocturne123
+(Or click "Open the demo board" on the login page.)
+
+Features, as required:
+- User authentication — login and signup, with remember-me and show/hide password
+- Boards — create, edit, and delete
+- Lists and task cards — create cards inside lists, edit and delete cards
+- Drag-and-drop — move cards between columns, with touch-friendly move buttons on mobile
+- Search and filter — by card text, label, and priority
+- Responsive UI — mobile and desktop
+- Persistent storage — per-user data saved across reloads, with a Supabase Postgres schema (profiles, boards, lists, cards, row-level security) ready for production
+
+TASK 2 — n8n WORKFLOW AUTOMATION WITH APIs
+Workflow: Schedule (every 30 minutes) → OpenWeatherMap API → extract temperature, humidity, condition, wind speed, city → Gemini AI summary → Google Sheets.
+Exported workflow JSON: https://github.com/lilgnz/genai-prompt-engineering-assessment/blob/main/n8n/weather-ai-summary.workflow.json
+Setup guide: https://github.com/lilgnz/genai-prompt-engineering-assessment/blob/main/n8n/README.md
+
+DELIVERABLES
+1. Live deployed URL (Task 1)
+   https://nocturne-boards.vercel.app
+
+2. GitHub repository
+   https://github.com/lilgnz/genai-prompt-engineering-assessment
+
+3. README — architecture overview and setup instructions
+   https://github.com/lilgnz/genai-prompt-engineering-assessment#readme
+
+4. Prompt history — major AI prompts and debugging steps
+   https://github.com/lilgnz/genai-prompt-engineering-assessment/blob/main/PROMPT_HISTORY.md
+
+5. Exported n8n workflow JSON
+   https://github.com/lilgnz/genai-prompt-engineering-assessment/blob/main/n8n/weather-ai-summary.workflow.json
+
+6. Submission checklist — every deliverable with status
+   https://github.com/lilgnz/genai-prompt-engineering-assessment/blob/main/SUBMISSION.md
+
+7. Screenshots
+   Login: https://github.com/lilgnz/genai-prompt-engineering-assessment/blob/main/docs/screenshots/login.png
+   Board: https://github.com/lilgnz/genai-prompt-engineering-assessment/blob/main/docs/screenshots/board.png
+
+HOW I EXPLAIN IT
+"I built Nocturne Boards, a dark-academia Trello clone with a glass login, live on Vercel. The full code, the n8n weather workflow, and my prompt history with debugging steps are all on GitHub, documented so anyone can run it."
+
+
+TASK 2 VERIFIED LIVE
+Workflow executed successfully in n8n (https://n8nlilgnz.app.n8n.cloud), published to run every 30 minutes.
+Google Sheet: https://docs.google.com/spreadsheets/d/1PCRkFlviwaHtDCsz4XKWV5sle8KhjoZ_RJVWLhT28tM/edit?gid=0#gid=0
+First stored record: Bengaluru, 28.24°C, humidity 35, overcast clouds, wind 2.06 m/s — Gemini summary stored in row 2 (2026-12-17T10:17:47Z).

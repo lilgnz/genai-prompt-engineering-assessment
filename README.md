@@ -12,7 +12,8 @@ A simplified full-stack Trello clone (**Nocturne Boards**, dark-academia styled)
 | Live app (Task 1) | https://nocturne-boards.vercel.app |
 | GitHub repo | https://github.com/lilgnz/genai-prompt-engineering-assessment |
 | n8n workflow JSON | [n8n/weather-ai-summary.workflow.json](n8n/weather-ai-summary.workflow.json) |
-| Google Sheet | _fill after creating the sheet — template: [docs/google-sheet-template.csv](docs/google-sheet-template.csv)_ |
+| Google Sheet | [Weather AI Summary — GenAI Assessment](https://docs.google.com/spreadsheets/d/1PCRkFlviwaHtDCsz4XKWV5sle8KhjoZ_RJVWLhT28tM/edit?gid=0#gid=0) (anyone with link can view) |
+| n8n workspace | https://n8nlilgnz.app.n8n.cloud — workflow published, runs every 30 minutes |
 
 ## Try it in 10 seconds
 Open the live app and click **“Open the demo board”** (or append `?demo=1` to the URL), or log in manually:
@@ -38,7 +39,7 @@ You land on a seeded board (“The Assessment Campaign”). Drag a card between 
 **Persistence, honestly:** the live demo persists per-user data in browser `localStorage` behind a small storage-adapter layer (`store` in `public/app.js`), so it works with zero accounts or keys and survives reloads on the same device. The production path is ready: [supabase/schema.sql](supabase/schema.sql) defines profiles/boards/lists/cards with row-level security, and swapping the adapter to Supabase Auth + Postgres requires no UI changes. Demo passwords are SHA-256 hashed; real auth belongs in Supabase Auth.
 
 ## Task 2 — n8n workflow
-Schedule trigger every 30 minutes → OpenWeatherMap current weather (Bengaluru, metric) → Code node extracts `city, temperature_c, humidity, condition, wind_speed` → Gemini `generateContent` writes a 2-sentence summary → Code node shapes the row → Google Sheets append. Import steps and key placement: [n8n/README.md](n8n/README.md). A runnable Node equivalent is in `scripts/weather-summary.mjs` (`--demo` uses clearly-labelled fixture data).
+Schedule trigger every 30 minutes → OpenWeatherMap current weather (Bengaluru, metric) → Code node extracts `city, temperature_c, humidity, condition, wind_speed` → Gemini `generateContent` writes a 2-sentence summary → Code node shapes the row → Google Sheets append. Import steps and key placement: [n8n/README.md](n8n/README.md). **Verified live run:** Bengaluru, 28.24°C, humidity 35, overcast clouds, wind 2.06 m/s — Gemini summary stored in row 2 (2026-12-17T10:17:47Z). A runnable Node equivalent is in `scripts/weather-summary.mjs` (`--demo` uses clearly-labelled fixture data).
 
 The Gemini prompt used in both the workflow and the script:
 

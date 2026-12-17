@@ -9,8 +9,8 @@ Candidate: **B Gnanesh Yadav** · GitHub: [@lilgnz](https://github.com/lilgnz) �
 | 3 | README with architecture + setup | ✅ Done | [README.md](README.md) |
 | 4 | Prompt history with major AI prompts + debugging steps | ✅ Done | [PROMPT_HISTORY.md](PROMPT_HISTORY.md) |
 | 5 | Exported n8n workflow JSON | ✅ Done (placeholder keys, sticky-note setup inside) | [n8n/weather-ai-summary.workflow.json](n8n/weather-ai-summary.workflow.json) |
-| 6 | Google Sheet link with stored weather records | ⏳ Needs candidate's Google account + API keys; template ready | _paste sheet link_ · template: [docs/google-sheet-template.csv](docs/google-sheet-template.csv) |
-| 7 | Screenshots or short Loom/demo of workflow execution | ✅ App screenshots done; ⏳ workflow Loom after n8n test run | [docs/screenshots/login.png](docs/screenshots/login.png) · [docs/screenshots/board.png](docs/screenshots/board.png) · _paste Loom link_ |
+| 6 | Google Sheet link with stored weather records | ✅ Done — verified row stored | [Weather AI Summary sheet](https://docs.google.com/spreadsheets/d/1PCRkFlviwaHtDCsz4XKWV5sle8KhjoZ_RJVWLhT28tM/edit?gid=0#gid=0) · Bengaluru, 28.24°C, humidity 35, overcast clouds, wind 2.06 m/s — Gemini summary stored in row 2 (2026-12-17T10:17:47Z). |
+| 7 | Screenshots or short Loom/demo of workflow execution | ✅ App screenshots done; workflow executed successfully in n8n (published, every 30 minutes); Loom optional | [docs/screenshots/login.png](docs/screenshots/login.png) · [docs/screenshots/board.png](docs/screenshots/board.png) · _paste Loom link_ |
 
 ## Demo login (Task 1)
 `demo@nocturne.app` / `nocturne123` — or click “Open the demo board”.
